@@ -1,4 +1,5 @@
 #include "Grammar.h"
+#include "CanonicalCollection.h"
 
 Grammar::Grammar(){}
 
@@ -154,6 +155,40 @@ void Grammar::computeFollow() {
     return;
 }
 
+void Grammar::computeSlrTable(bool autoAugment) {
+    _slrTable.clear();
+    CanonicalCollection collection(*this, autoAugment);
+    computeFirst();
+    computeFollow();
+    const vector<State> &colStates = collection.getStates();
+    const Closure closure = collection.getClosure();
+    for (const State &state : colStates) {
+        int stateId = collection.getStateIndex(state);
+        for (const Item &item : state) {
+            const Production &prod = _productions[item.prodId];
+            if (!closure.isDotAtEnd(item)) {
+                Action action;
+                const string &s = closure.getNextSymbol(item);
+                if (isTerminal(s))
+                    action.type = ActionType::Shift;
+                else
+                    action.type = ActionType::Goto;
+                action.dest = collection.getTransition(stateId, s);
+                _slrTable.addTransition(stateId, s, action);
+            } else {
+                if (prod.head == getInitialSymbol()) {
+                    _slrTable.addTransition(stateId, _stackBottom, Action{ActionType::Accept});
+                } else {
+                    Action action{ActionType::Reduce, item.prodId};
+                    for (const string &fol: getFollow(prod.head)) {
+                        _slrTable.addTransition(stateId, fol, action);
+                    }
+                }
+            }
+        }
+    }
+}
+
 set<string> Grammar::getFirst(const string & A) {
     // Apenas lê os firsts, não calcula nada.
     if (_terminals.count(A) > 0 || A == _EPSILON || A == _stackBottom || _nonTerminals.count(A) == 0) return {A};
@@ -183,6 +218,14 @@ set<string> Grammar::getFirst(const vector<string> & symbols) {
 set<string> Grammar::getFollow(const string & A) {
     // Apenas lê os follows, não calcula nada.
     return _follows[A];
+}
+
+const Production& Grammar::getProduction(int prodId) {
+    return _productions[prodId];
+}
+
+const SlrTable& Grammar::getSlrTable() const {
+    return _slrTable;
 }
 
 void Grammar::print() {

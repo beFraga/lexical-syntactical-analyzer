@@ -1,4 +1,4 @@
-#include "../include/SlrTable.h"
+#include "SlrTable.h"
 
 bool SlrTable::addTransition(int i, const std::string &a, Action action) {
     auto &line = _transitions[i];
@@ -18,5 +18,9 @@ Action SlrTable::getTransition(int i, const std::string& a) const{
         return Action{ActionType::Error};
 
     return it->second;
+}
+
+void SlrTable::clear() {
+    _transitions.clear();
 }
 

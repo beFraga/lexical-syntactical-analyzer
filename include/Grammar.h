@@ -49,7 +49,7 @@ public:
     void computeFollow();
 
     // Calcula SLR Table
-    void computeSlrTable();
+    void computeSlrTable(bool autoAugment = true);
 
     // Augment the grammar with S' -> S if not already augmented
     string augment();
@@ -63,8 +63,8 @@ public:
     set<string> getFirst(const string & A);
     set<string> getFirst(const vector<string> & symbols);
     set<string> getFollow(const string & A);
-
-    const SlrTable & getSLRTable() const;
+    const Production & getProduction(int prodId);
+    const SlrTable & getSlrTable() const;
 
     void print();
 };

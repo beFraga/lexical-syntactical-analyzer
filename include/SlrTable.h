@@ -32,4 +32,5 @@ private:
 public:
     bool addTransition(int i, const std::string &a, Action action);
     Action getTransition(int i, const std::string &a) const;
+    void clear();
 };
