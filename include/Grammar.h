@@ -4,6 +4,7 @@
 #include <vector>
 #include <map>
 #include <set>
+#include <optional>
 #include "SlrTable.h"
 
 using namespace std;
@@ -50,6 +51,9 @@ public:
 
     // Calcula SLR Table
     void computeSlrTable(bool autoAugment = true);
+
+    // Algoritmo 4.44: ids das produções reduzidas no parse de w, ou nullopt se w ∉ L(G). Requer computeSlrTable().
+    optional<vector<int>> parse(vector<string> w) const;
 
     // Augment the grammar with S' -> S if not already augmented
     string augment();

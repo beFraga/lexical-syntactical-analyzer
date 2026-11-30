@@ -189,6 +189,29 @@ void Grammar::computeSlrTable(bool autoAugment) {
     }
 }
 
+optional<vector<int>> Grammar::parse(vector<string> w) const {
+    w.push_back(_stackBottom);
+    vector<int> stack{0}, reductions;
+    size_t i = 0;
+    while (true) {
+        Action act = _slrTable.getTransition(stack.back(), w[i]);
+        if (act.type == ActionType::Shift) {
+            stack.push_back(act.dest);
+            i++;
+        } else if (act.type == ActionType::Reduce) {
+            const Production & p = _productions[act.dest];
+            size_t n = p.body == vector<string>{_EPSILON} ? 0 : p.body.size(); // |β|; ε não desempilha nada
+            stack.resize(stack.size() - n);
+            stack.push_back(_slrTable.getTransition(stack.back(), p.head).dest); // GOTO[t, A]
+            reductions.push_back(act.dest);
+        } else if (act.type == ActionType::Accept) {
+            return reductions;
+        } else {
+            return nullopt;       
+        }
+    }
+}
+
 set<string> Grammar::getFirst(const string & A) {
     // Apenas lê os firsts, não calcula nada.
     if (_terminals.count(A) > 0 || A == _EPSILON || A == _stackBottom || _nonTerminals.count(A) == 0) return {A};
