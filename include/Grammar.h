@@ -37,12 +37,21 @@ public:
     bool isTerminal(const string & s);
     bool isNonTerminal(const string & s);
     const vector<Production> & getProductions();
+    const vector<Production> & getProductions() const;
 
     // Calcular Firsts e Follows
     void computeFirst();
     void computeFollow();
 
+    // Augment the grammar with S' -> S if not already augmented
+    string augment();
+
     // Getters
+    const string & getInitialSymbol() const;
+    const set<string> & getTerminals() const;
+    const set<string> & getNonTerminals() const;
+    const string & getStackBottom() const;
+    static const string & getEpsilon();
     set<string> getFirst(const string & A);
     set<string> getFirst(const vector<string> & symbols);
     set<string> getFollow(const string & A);

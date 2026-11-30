@@ -22,6 +22,7 @@ void Grammar::setInitialSymbol(const string & i) {
 }
 
 bool Grammar::isTerminal(const string & s) {
+    if (s == _stackBottom) return true;
     if (_terminals.find(s) != _terminals.end()) {
         return true;
     }
@@ -37,6 +38,67 @@ bool Grammar::isNonTerminal(const string & s) {
 
 const vector<Production> & Grammar::getProductions() {
     return _productions;
+}
+
+const vector<Production> & Grammar::getProductions() const {
+    return _productions;
+}
+
+string Grammar::augment() {
+    if (_initialSymbol.empty()) return "";
+
+    // Check if grammar is already augmented:
+    // The initial symbol has exactly 1 production, LHS is initial symbol, RHS has 1 symbol,
+    // and initial symbol never appears in the RHS of any production.
+    int countInitialHead = 0;
+    bool appearsInBody = false;
+    for (const auto & p : _productions) {
+        if (p.head == _initialSymbol) countInitialHead++;
+        for (const auto & sym : p.body) {
+            if (sym == _initialSymbol) appearsInBody = true;
+        }
+    }
+    if (countInitialHead == 1 && !appearsInBody) {
+        return _initialSymbol;
+    }
+
+    // Create augmented symbol name: e.g. <S> -> <S'>, or S -> S'
+    string augmentedSymbol;
+    if (_initialSymbol.size() >= 2 && _initialSymbol.front() == '<' && _initialSymbol.back() == '>') {
+        augmentedSymbol = _initialSymbol.substr(0, _initialSymbol.size() - 1) + "'>";
+    } else {
+        augmentedSymbol = _initialSymbol + "'";
+    }
+
+    _nonTerminals.insert(augmentedSymbol);
+    Production p{augmentedSymbol, {_initialSymbol}};
+    _productions.insert(_productions.begin(), p);
+    _initialSymbol = augmentedSymbol;
+
+    computeFirst();
+    computeFollow();
+
+    return _initialSymbol;
+}
+
+const string & Grammar::getInitialSymbol() const {
+    return _initialSymbol;
+}
+
+const set<string> & Grammar::getTerminals() const {
+    return _terminals;
+}
+
+const set<string> & Grammar::getNonTerminals() const {
+    return _nonTerminals;
+}
+
+const string & Grammar::getStackBottom() const {
+    return _stackBottom;
+}
+
+const string & Grammar::getEpsilon() {
+    return _EPSILON;
 }
 
 void Grammar::computeFirst() {
@@ -94,7 +156,7 @@ void Grammar::computeFollow() {
 
 set<string> Grammar::getFirst(const string & A) {
     // Apenas lê os firsts, não calcula nada.
-    if (_terminals.count(A) > 0 || A == "&") return {A};
+    if (_terminals.count(A) > 0 || A == _EPSILON || A == _stackBottom || _nonTerminals.count(A) == 0) return {A};
     return _firsts[A];
 }
 set<string> Grammar::getFirst(const vector<string> & symbols) {

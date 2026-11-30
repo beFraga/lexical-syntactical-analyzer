@@ -1,0 +1,7 @@
+linha invalida sem ::=
+::= sem cabeca
+<D ::= <D
+<A> ::= a <A> | a
+<B> ::= b <B> | &
+<C> ::= a | | b |
+<E> ::= "|" x
