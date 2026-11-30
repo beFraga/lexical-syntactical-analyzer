@@ -155,7 +155,7 @@ void Grammar::computeFollow() {
     return;
 }
 
-void Grammar::computeSlrTable(bool autoAugment) {
+bool Grammar::computeSlrTable(bool autoAugment) {
     _slrTable.clear();
     CanonicalCollection collection(*this, autoAugment);
     computeFirst();
@@ -174,19 +174,32 @@ void Grammar::computeSlrTable(bool autoAugment) {
                 else
                     action.type = ActionType::Goto;
                 action.dest = collection.getTransition(stateId, s);
-                _slrTable.addTransition(stateId, s, action);
+                if (!_slrTable.addTransition(stateId, s, action)) {
+                    cerr << "Erro: conflito gerado ao analisar o item " << item.toString(*this) << ", gramatica nao SLR!!" << endl;
+                    _slrTable.clear();
+                    return false;
+                }
             } else {
                 if (prod.head == getInitialSymbol()) {
-                    _slrTable.addTransition(stateId, _stackBottom, Action{ActionType::Accept});
+                    if (!_slrTable.addTransition(stateId, _stackBottom, Action{ActionType::Accept})) {
+                        cerr << "Erro: conflito gerado ao analisar o item " << item.toString(*this) << ", gramatica nao SLR!!" << endl;
+                        _slrTable.clear();
+                        return false;
+                    }
                 } else {
                     Action action{ActionType::Reduce, item.prodId};
                     for (const string &fol: getFollow(prod.head)) {
-                        _slrTable.addTransition(stateId, fol, action);
+                        if (!_slrTable.addTransition(stateId, fol, action)) {
+                            cerr << "Erro: conflito gerado ao analisar o item " << item.toString(*this) << ", gramatica nao SLR!!" << endl;
+                            _slrTable.clear();
+                            return false;
+                        }
                     }
                 }
             }
         }
     }
+    return true;
 }
 
 set<string> Grammar::getFirst(const string & A) {

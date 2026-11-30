@@ -49,7 +49,7 @@ public:
     void computeFollow();
 
     // Calcula SLR Table
-    void computeSlrTable(bool autoAugment = true);
+    bool computeSlrTable(bool autoAugment = true);
 
     // Augment the grammar with S' -> S if not already augmented
     string augment();
