@@ -40,20 +40,87 @@ const vector<Production> & Grammar::getProductions() {
 }
 
 void Grammar::computeFirst() {
-    return;
+    // Preenche todos os firsts em _firsts.
+    // Para cada produção A -> corpo, calcula o first do corpo e acrescenta
+    // ao First de A (a cabeça). Se algo novo entrou, faz mais uma volta.
+    bool changed = false;
+    do {
+        changed = false;
+        for (const Production & p : _productions) {
+            set<string> novo = getFirst(p.body);
+            for (const string & s : novo) {
+                if (_firsts[p.head].insert(s).second) changed = true;
+            }
+        }
+    } while (changed);
 }
 void Grammar::computeFollow() {
+    // Adiciona fundo de pilha como follow do símbolo inicial
+    _follows[_initialSymbol].insert(_stackBottom);
+
+    bool changed;
+    do {
+        changed = false;
+        for (Production p : _productions) {
+            // Para cada B do corpo, calcula o follow
+            for (size_t i = 0; i < p.body.size(); i++) {
+                const string & B = p.body[i];
+                if (_nonTerminals.count(B) == 0) continue;
+
+                // Símbolos que vêm depois de B
+                vector<string> beta(p.body.begin() + i + 1, p.body.end());
+
+                // Se beta é vazio, first(beta) = {&}
+                set<string> fb = getFirst(beta);
+
+                // first(beta), sem o "&", entra no follow de B
+                for (const string & s : fb) {
+                    if (s != "&") {
+                        if (_follows[B].insert(s).second) changed = true;
+                    }   
+                }
+                if (fb.count("&")) {
+                    // Se beta tem "&"", então o follow de A (cabeça) entra no de B
+                    for (const string & fwh : _follows[p.head]) {
+                        if (_follows[B].insert(fwh).second) changed = true;
+                    }
+                }
+            }
+        }
+    } while (changed);
+    
     return;
 }
 
 set<string> Grammar::getFirst(const string & A) {
-    return {};
+    // Apenas lê os firsts, não calcula nada.
+    if (_terminals.count(A) > 0 || A == "&") return {A};
+    return _firsts[A];
 }
 set<string> Grammar::getFirst(const vector<string> & symbols) {
-    return {};
+    // Retorna o first de uma sequência de símbolos
+    // Basicamente junta o first de cada um, em ordem, e para no primeiro sem '&'.
+    set<string> result;
+    bool todosTemEpsilon = true;
+    for (const string & x : symbols) {
+        set<string> fx;
+        fx = getFirst(x);
+        result.insert(fx.begin(), fx.end());
+        result.erase("&");
+        
+        if (fx.count("&") == 0) {
+            todosTemEpsilon = false;
+            break;
+        }
+    }
+    if (todosTemEpsilon) {
+        result.emplace("&");
+    }
+    return result;
 }
 set<string> Grammar::getFollow(const string & A) {
-    return {};
+    // Apenas lê os follows, não calcula nada.
+    return _follows[A];
 }
 
 void Grammar::print() {

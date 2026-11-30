@@ -31,6 +31,9 @@ int main() {
         cout << endl;
     }
 
+    g.computeFirst();
+    g.computeFollow();
+
     cout << endl << "Print Geral:" << endl;
     g.print();
 
