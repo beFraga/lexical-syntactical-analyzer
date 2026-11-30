@@ -4,6 +4,8 @@
 #include <vector>
 #include <map>
 #include <set>
+#include "SlrTable.h"
+
 using namespace std;
 
 struct Production {
@@ -26,6 +28,9 @@ private:
     map<string, set<string>> _firsts;
     map<string, set<string>> _follows;
 
+    // SLR Table
+    SlrTable _slrTable;
+
 public:
     Grammar();
 
@@ -43,6 +48,9 @@ public:
     void computeFirst();
     void computeFollow();
 
+    // Calcula SLR Table
+    void computeSlrTable();
+
     // Augment the grammar with S' -> S if not already augmented
     string augment();
 
@@ -55,6 +63,8 @@ public:
     set<string> getFirst(const string & A);
     set<string> getFirst(const vector<string> & symbols);
     set<string> getFollow(const string & A);
+
+    const SlrTable & getSLRTable() const;
 
     void print();
 };
