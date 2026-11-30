@@ -1,0 +1,18 @@
+entry alphabet: a, b .
+tape alphabet: a, b, B . with B as blank
+
+define states:
+    state q0 initial,
+    state q1,
+    state qacc acc,
+    state qrej rej .
+
+define transitions:
+    FROM state q0 symbol a TO state q1 symbol b MOVING,
+    FROM state q0 symbol b TO state qrej symbol b MOVING stay,
+    FROM state q0 symbol B TO state qrej symbol B MOVING stay,
+    FROM state q1 symbol b TO state q1 symbol b MOVING right,
+    FROM state q1 symbol a TO state qrej symbol a MOVING stay,
+    FROM state q1 symbol B TO state qacc symbol B MOVING left .
+
+initial tape: a, b, b .

@@ -1,0 +1,33 @@
+<base> ::= <alphabetsDeclaration> <statesDeclaration> <statesTransitions> <initialTape>
+
+<alphabetsDeclaration> ::= <entryAlphDeclaration> <tapeAlphDeclaration>
+<entryAlphDeclaration> ::= entry alphabet ":" <alphabetList> "."
+<tapeAlphDeclaration> ::= tape alphabet ":" <alphabetList> "." with id as blank
+<alphabetList> ::= id "," <alphabetList>
+<alphabetList> ::=   id
+
+<statesDeclaration> ::= define states ":" <statesList> "."
+<statesList> ::= <stateDef> "," <statesList>
+<statesList> ::= <stateDef>
+<stateDef> ::= state id <isAccOrRej> <isInitial>
+<isAccOrRej> ::= &
+<isAccOrRej> ::= acc
+<isAccOrRej> ::= rej
+<isInitial> ::= initial
+<isInitial> ::= &
+
+<statesTransitions> ::= define transitions ":" <transitionsList> "."
+<transitionsList> ::= <transition> "," <transitionsList>
+<transitionsList> ::= <transition>
+<transition> ::=  FROM <transitionFrom> TO <transitionTo>
+<transitionFrom> ::= state id symbol id
+<transitionTo> ::= state id symbol id MOVING <direction>
+<direction> ::= right
+<direction> ::= left
+<direction> ::= stay
+
+<initialTape> ::= initial tape ":" <alphabetList> "."
+<initialTape> ::= &
+
+
+
