@@ -32,5 +32,6 @@ private:
 public:
     bool addTransition(int i, const std::string &a, Action action);
     Action getTransition(int i, const std::string &a) const;
+    const std::map<int, std::unordered_map<std::string, Action>> & getTransitions() const;
     void clear();
 };

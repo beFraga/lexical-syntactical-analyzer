@@ -6,6 +6,71 @@
 #include "Grammar.h"
 #include "Lexer.h"
 
+void printSlrTable(const Grammar & grammar) {
+    const SlrTable & table = grammar.getSlrTable();
+    const auto & allTransitions = table.getTransitions();
+
+    std::cout << "\n==========================================================================================" << std::endl;
+    std::cout << "                                  TABELA SLR(1)" << std::endl;
+    std::cout << "==========================================================================================" << std::endl;
+    std::cout << std::left << std::setw(8) << "Estado"
+              << "| " << std::setw(45) << "Ações (Terminais)"
+              << "| Goto (Não-Terminais)" << std::endl;
+    std::cout << std::string(8, '-') << "+-" << std::string(44, '-') << "+-" << std::string(35, '-') << std::endl;
+
+    for (const auto & [stateId, transMap] : allTransitions) {
+        std::vector<std::string> actions;
+        for (const auto & term : grammar.getTerminals()) {
+            auto it = transMap.find(term);
+            if (it != transMap.end()) {
+                const Action & act = it->second;
+                if (act.type == ActionType::Shift) {
+                    actions.push_back(term + ": s" + std::to_string(act.dest));
+                } else if (act.type == ActionType::Reduce) {
+                    actions.push_back(term + ": r" + std::to_string(act.dest));
+                }
+            }
+        }
+        auto itDollar = transMap.find(grammar.getStackBottom());
+        if (itDollar != transMap.end()) {
+            const Action & act = itDollar->second;
+            if (act.type == ActionType::Accept) {
+                actions.push_back("$: acc");
+            } else if (act.type == ActionType::Reduce) {
+                actions.push_back("$: r" + std::to_string(act.dest));
+            }
+        }
+
+        std::vector<std::string> gotos;
+        for (const auto & nt : grammar.getNonTerminals()) {
+            auto it = transMap.find(nt);
+            if (it != transMap.end()) {
+                const Action & act = it->second;
+                if (act.type == ActionType::Goto) {
+                    gotos.push_back(nt + ": " + std::to_string(act.dest));
+                }
+            }
+        }
+
+        std::string actStr = "";
+        for (size_t i = 0; i < actions.size(); ++i) {
+            if (i > 0) actStr += ", ";
+            actStr += actions[i];
+        }
+
+        std::string gotoStr = "";
+        for (size_t i = 0; i < gotos.size(); ++i) {
+            if (i > 0) gotoStr += ", ";
+            gotoStr += gotos[i];
+        }
+
+        std::cout << std::left << std::setw(8) << stateId
+                  << "| " << std::setw(45) << (actStr.empty() ? "-" : actStr)
+                  << "| " << (gotoStr.empty() ? "-" : gotoStr) << std::endl;
+    }
+    std::cout << "==========================================================================================\n" << std::endl;
+}
+
 void runAnalysis(const std::string & filename, const Lexer & lexer, const Grammar & grammar) {
     std::cout << "\n==================================================" << std::endl;
     std::cout << "Análise do arquivo: " << filename << std::endl;
@@ -98,6 +163,7 @@ int main(int argc, char * argv[]) {
         return 1;
     }
     std::cout << "Tabela SLR construída com sucesso." << std::endl;
+    printSlrTable(grammar);
 
     std::cout << "Carregando definições léxicas: " << lexFile << std::endl;
     Lexer lexer;

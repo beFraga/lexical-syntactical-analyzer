@@ -20,6 +20,10 @@ Action SlrTable::getTransition(int i, const std::string& a) const{
     return it->second;
 }
 
+const std::map<int, std::unordered_map<std::string, Action>> & SlrTable::getTransitions() const {
+    return _transitions;
+}
+
 void SlrTable::clear() {
     _transitions.clear();
 }
