@@ -130,8 +130,10 @@ void runAnalysis(const std::string & filename, const Lexer & lexer, const Gramma
 }
 
 int main(int argc, char * argv[]) {
-    std::string grammarFile = "Grammar.txt";
-    std::string lexFile = "Lex.txt";
+	std::string dir;
+	std::cin >> dir;
+    std::string grammarFile = dir + "/Grammar.txt";
+    std::string lexFile = dir + "/Lex.txt";
 
     std::vector<std::string> examples;
     if (argc > 1) {
@@ -174,7 +176,7 @@ int main(int argc, char * argv[]) {
     std::cout << "Autômato léxico construído e minimizado com sucesso." << std::endl;
 
     for (const auto & example : examples) {
-        runAnalysis(example, lexer, grammar);
+        runAnalysis(dir +'/'+ example, lexer, grammar);
     }
 
     std::cout << "\n=== Fim da Execução ===" << std::endl;
